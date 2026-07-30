@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Carrera FC26">
+<meta name="theme-color" content="#18181b">
+<title>Mi Carrera · FC 26</title>
+<style>
+:root{
+  --bg:#18181b; --bg2:#1f1f23; --card:#232327; --border:#2e2e33;
+  --text:#fafafa; --muted:#a1a1aa; --dim:#71717a;
+  --gold:#fbbf24; --green:#4ade80; --blue:#60a5fa; --red:#f87171; --sky:#7dd3fc;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{padding:20px 16px 8px;max-width:640px;margin:0 auto}
+header h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+header h1 .accent{color:var(--gold)}
+header p{color:var(--muted);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:6px;margin:14px auto 0;max-width:640px;padding:0 16px}
+.tab{flex:1;text-align:center;padding:10px 0;border-radius:10px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;transition:.15s}
+.tab.active{background:var(--card);color:var(--text);border-color:#3f3f46}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tot{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
+.tot b{display:block;font-size:20px;font-weight:800}
+.tot span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.tot .g{color:var(--gold)}.tot .b{color:var(--blue)}.tot .v{color:var(--green)}.tot .s{color:var(--sky)}
+.season{background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.badge{width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:10px;overflow:hidden}
+.badge img{width:100%;height:100%;object-fit:contain;padding:5px}
+.badge .fb{font-size:22px}
+.sinfo{flex:1;min-width:0}
+.sinfo .yr{font-size:15px;font-weight:700}
+.sinfo .club{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snums{display:flex;gap:13px;text-align:center}
+.snums div b{display:block;font-size:15px;font-weight:700}
+.snums div span{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.trophyrow{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--border)}
+.tchip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px 8px}
+.tchip img{width:24px;height:24px;object-fit:contain}
+.tchip .e{font-size:16px}
+.tchip span{font-size:11px;color:var(--muted)}
+.season .actions{display:flex;justify-content:flex-end;gap:4px;padding:0 14px 10px}
+.abtn{background:none;border:none;font-size:12px;cursor:pointer;padding:4px 10px;border-radius:8px}
+.edit{color:var(--sky)}
+.del{color:var(--red);opacity:.85}
+.empty{text-align:center;color:var(--dim);padding:40px 20px;font-size:14px;line-height:1.6}
+.backups{display:flex;gap:8px;margin-top:4px}
+.backups button{flex:1;background:var(--bg2);border:1px solid var(--border);color:var(--muted);font-size:12px;padding:9px;border-radius:10px;cursor:pointer}
+.addbtn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gold);color:#18181b;border:none;font-weight:800;font-size:15px;padding:13px 28px;border-radius:99px;cursor:pointer;box-shadow:0 6px 20px rgba(251,191,36,.3);z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:100}
+.overlay.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow-y:auto;background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid var(--border);padding:20px 16px 44px;z-index:101;transform:translateY(105%);transition:.25s;-webkit-overflow-scrolling:touch}
+.sheet.open{transform:translateY(0)}
+.sheet h2{font-size:17px;font-weight:800;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.field input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 12px;color:var(--text);font-size:15px;outline:none}
+.field input:focus{border-color:var(--gold)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pickresults{max-height:230px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-top:6px;display:none;-webkit-overflow-scrolling:touch}
+.pickresults.open{display:block}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--border)}
+.pr:last-child{border-bottom:none}
+.pr:active{background:var(--bg2)}
+.pr img{width:30px;height:30px;object-fit:contain}
+.pr .prn{font-size:13px;font-weight:600}
+.pr .prl{font-size:10px;color:var(--dim)}
+.selectedteam{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;margin-top:6px}
+.selectedteam img{width:34px;height:34px;object-fit:contain}
+.selectedteam span{font-size:14px;font-weight:700;flex:1}
+.selectedteam button{background:none;border:none;color:var(--red);font-size:13px;cursor:pointer}
+.cats{margin-top:10px}
+.cat{margin-bottom:10px}
+.cat p{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.copts{display:flex;flex-wrap:wrap;gap:6px}
+.copt{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--muted);cursor:pointer}
+.copt img{width:22px;height:22px;object-fit:contain}
+.copt .e{font-size:14px}
+.copt.on{border-color:var(--gold);color:var(--gold);background:rgba(251,191,36,.08)}
+.savebtn{width:100%;margin-top:16px;background:var(--gold);color:#18181b;border:none;font-weight:800;font-size:15px;padding:14px;border-radius:12px;cursor:pointer}
+.cancelbtn{width:100%;margin-top:8px;background:none;border:1px solid var(--border);color:var(--muted);font-size:14px;padding:11px;border-radius:12px;cursor:pointer}
+.hint{font-size:11px;color:var(--dim);margin-top:4px}
+/* Modal genérico centrado */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+.modal.open{display:flex}
+.modal .mbg{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.mbox{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px;max-width:420px;width:100%;z-index:1}
+.mbox h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.mbox p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.mbox textarea{width:100%;height:110px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);font-size:12px;font-family:monospace;outline:none;resize:none;margin-bottom:12px}
+.mrow{display:flex;gap:8px}
+.mbtn{flex:1;border:none;font-weight:700;font-size:14px;padding:12px;border-radius:10px;cursor:pointer}
+.mbtn.danger{background:var(--red);color:#18181b}
+.mbtn.primary{background:var(--gold);color:#18181b}
+.mbtn.ghost{background:none;border:1px solid var(--border);color:var(--muted)}
+/* Toast */
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:300;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 Mi Carrera <span class="accent">FC 26</span></h1>
+  <p>Modo Carrera · Registro temporada a temporada</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tabClub" onclick="setMode('club')">Clubes</div>
+  <div class="tab" id="tabNat" onclick="setMode('nat')">Selección</div>
+</div>
+
+<div class="wrap">
+  <div class="totals" id="totals"></div>
+  <div id="list"></div>
+  <div class="backups">
+    <button onclick="openBackup('export')">⬇️ Exportar respaldo</button>
+    <button onclick="openBackup('import')">⬆️ Importar respaldo</button>
+  </div>
+</div>
+
+<button class="addbtn" onclick="openSheet(null)">＋ Agregar temporada</button>
+
+<!-- Formulario -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <h2 id="sheetTitle">Nueva temporada</h2>
+  <div class="field"><label>Temporada</label><input id="fYear" placeholder="Ej: 2026/27"></div>
+  <div class="field">
+    <label id="lblTeam">Club</label>
+    <input id="fSearch" placeholder="Buscá tu club..." oninput="searchTeam()" autocomplete="off">
+    <div class="pickresults" id="pickResults"></div>
+    <div id="selectedTeam"></div>
+    <p class="hint" id="hintTeam"></p>
+  </div>
+  <div class="field">
+    <label>Escudo manual (URL, opcional)</label>
+    <input id="fBadge" placeholder="https://...">
+  </div>
+  <div class="row3">
+    <div class="field"><label>Partidos</label><input id="fPj" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label>Goles</label><input id="fGoals" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label>Asist.</label><input id="fAssists" type="number" inputmode="numeric" placeholder="0"></div>
+  </div>
+  <div class="cats" id="trophyPicker"></div>
+  <button class="savebtn" id="saveBtn" onclick="saveSeason()">Guardar temporada</button>
+  <button class="cancelbtn" onclick="closeSheet()">Cancelar</button>
+</div>
+
+<!-- Confirmar eliminación -->
+<div class="modal" id="confirmModal">
+  <div class="mbg" onclick="closeConfirm()"></div>
+  <div class="mbox">
+    <h3>¿Eliminar temporada?</h3>
+    <p id="confirmMsg">Esta acción no se puede deshacer.</p>
+    <div class="mrow">
+      <button class="mbtn ghost" onclick="closeConfirm()">Cancelar</button>
+      <button class="mbtn danger" onclick="confirmDelete()">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Respaldo -->
+<div class="modal" id="backupModal">
+  <div class="mbg" onclick="closeBackup()"></div>
+  <div class="mbox">
+    <h3 id="backupTitle">Respaldo</h3>
+    <p id="backupMsg"></p>
+    <textarea id="backupText"></textarea>
+    <div class="mrow" id="backupBtns"></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="fileChosen(event)">
+<div id="toast"></div>
+
+<script>
+var LEAGUES=["Argentina - Liga Profesional", "England - Premier League", "Spain - LaLiga", "Italy - Serie A", "Germany - Bundesliga", "France - Ligue 1", "Brasil - Série A", "México - Liga MX", "Portugal - Liga Portugal", "Netherlands - Eredivisie", "Austria - Bundesliga", "Belgium - Jupiler Pro League", "Bulgaria - efbet Liga", "Croatia - SuperSport HNL", "Czech Republic - Chance Liga", "Denmark - Superliga", "Greece - Super League 1", "Israel - Ligat ha'Al", "Norway - Eliteserien", "Poland - PKO BP Ekstraklasa", "Romania - SuperLiga", "Russia - Premier Liga", "Scotland - Scottish Premiership", "Serbia - Super liga Srbije", "Sweden - Allsvenskan", "Switzerland - Super League", "Ukraine - Premier Liga"];
+var CLUBS=[["Aldosivi",0,"FCL::AFA/clubs/003_Aldosivi/png/Club-Atletico-Aldosivi-v0000.png"],["Argentinos Juniors",0,"FCL::AFA/clubs/004_Argentinos%20Juniors/png/Argentinos-Juniors-v2010.png"],["Banfield",0,"FCL::AFA/clubs/006_Banfield/png/Club-Atletico-Banfield-v0000.png"],["Barracas Central",0,"FCL::AFA/clubs/007_Barracas%20Central/png/Barracas-Central-v0000.png"],["Belgrano",0,"FCL::AFA/clubs/008_Belgrano/png/Club-Atletico-Belgrano-v2010.png"],["Boca Juniors",0,"FCL::AFA/clubs/001_Boca%20Juniors/png/Club-Atletico-Boca-Juniors-v1996-70.png"],["Defensa y Justicia",0,"FCL::AFA/clubs/010_Defensa%20y%20Justicia/png/Defensa-y-Justicia-v0000.png"],["Deportivo Riestra",0,"FCL::AFA/clubs/011_Deportivo%20Riestra/png/Deportivo-Riestra-v0000.png"],["Estudiantes",0,"FCL::AFA/clubs/012_Estudiantes/png/Club-Estudiantes-de-La-Plata-v0000.png"],["Gimnasia LP",0,"FCL::AFA/clubs/013_Gimnasia%20LP/png/Club-de-Gimnasia-y-Esgrima-La-Plata-v0000.png"],["Godoy Cruz",0,"FCL::AFA/clubs/014_Godoy%20Cruz/png/Club-Deportivo-Godoy-Cruz-v0000.png"],["Independiente",0,"FCL::AFA/clubs/016_Independiente/png/Club-Atletico-Independiente-v1987.png"],["Independiente Rivadavia",0,"FCL::AFA/clubs/017_Independiente%20Rivadavia/png/Club-Sportivo-Independiente-Rivadavia-v0000.png"],["Instituto",0,"FCL::AFA/clubs/018_Instituto/png/Instituto-Atletico-Central-Cordoba-v0000.png"],["Newell's",0,"FCL::AFA/clubs/020_Newell%27s/png/Club-Atletico-Newells-Old-Boys-v0000.png"],["Platense",0,"FCL::AFA/clubs/021_Platense/png/Club-Atletico-Platense-v0000.png"],["Racing",0,"FCL::AFA/clubs/022_Racing/png/Racing-Club-v2014.png"],["River Plate",0,"FCL::AFA/clubs/002_River%20Plate/png/Club-Atletico-River-Plate-v2022.png"],["Rosario Central",0,"FCL::AFA/clubs/023_Rosario%20Central/png/Club-Atletico-Rosario-Central-v2024.png"],["San Lorenzo",0,"FCL::AFA/clubs/024_San%20Lorenzo/png/Club-Atletico-San-Lorenzo-v2015-graph-dark.png"],["Sarmiento",0,"FCL::AFA/clubs/026_Sarmiento/png/Club-Atletico-Sarmiento-v0000.png"],["Talleres",0,"FCL::AFA/clubs/027_Talleres/png/Club-Atletico-Talleres-v2015.png"],["Tigre",0,"FCL::AFA/clubs/028_Tigre/png/Club-Atletico-Tigre-v0000.png"],["AFC Bournemouth",1,"England%20-%20Premier%20League/AFC%20Bournemouth.png"],["Arsenal FC",1,"England%20-%20Premier%20League/Arsenal%20FC.png"],["Aston Villa",1,"England%20-%20Premier%20League/Aston%20Villa.png"],["Brentford FC",1,"England%20-%20Premier%20League/Brentford%20FC.png"],["Brighton & Hove Albion",1,"England%20-%20Premier%20League/Brighton%20%26%20Hove%20Albion.png"],["Chelsea FC",1,"England%20-%20Premier%20League/Chelsea%20FC.png"],["Coventry City",1,"England%20-%20Premier%20League/Coventry%20City.png"],["Crystal Palace",1,"England%20-%20Premier%20League/Crystal%20Palace.png"],["Everton FC",1,"England%20-%20Premier%20League/Everton%20FC.png"],["Fulham FC",1,"England%20-%20Premier%20League/Fulham%20FC.png"],["Hull City",1,"England%20-%20Premier%20League/Hull%20City.png"],["Ipswich Town",1,"England%20-%20Premier%20League/Ipswich%20Town.png"],["Leeds United",1,"England%20-%20Premier%20League/Leeds%20United.png"],["Liverpool FC",1,"England%20-%20Premier%20League/Liverpool%20FC.png"],["Manchester City",1,"England%20-%20Premier%20League/Manchester%20City.png"],["Manchester United",1,"England%20-%20Premier%20League/Manchester%20United.png"],["Newcastle United",1,"England%20-%20Premier%20League/Newcastle%20United.png"],["Nottingham Forest",1,"England%20-%20Premier%20League/Nottingham%20Forest.png"],["Sunderland AFC",1,"England%20-%20Premier%20League/Sunderland%20AFC.png"],["Tottenham Hotspur",1,"England%20-%20Premier%20League/Tottenham%20Hotspur.png"],["Athletic Bilbao",2,"Spain%20-%20LaLiga/Athletic%20Bilbao.png"],["CA Osasuna",2,"Spain%20-%20LaLiga/CA%20Osasuna.png"],["Celta de Vigo",2,"Spain%20-%20LaLiga/Celta%20de%20Vigo.png"],["Elche CF",2,"Spain%20-%20LaLiga/Elche%20CF.png"],["FC Barcelona",2,"Spain%20-%20LaLiga/FC%20Barcelona.png"],["Getafe CF",2,"Spain%20-%20LaLiga/Getafe%20CF.png"],["Levante UD",2,"Spain%20-%20LaLiga/Levante%20UD.png"],["RCD Espanyol Barcelona",2,"Spain%20-%20LaLiga/RCD%20Espanyol%20Barcelona.png"],["Racing Santander",2,"Spain%20-%20LaLiga/Racing%20Santander.png"],["Rayo Vallecano",2,"Spain%20-%20LaLiga/Rayo%20Vallecano.png"],["Real Madrid",2,"Spain%20-%20LaLiga/Real%20Madrid.png"],["Real Sociedad",2,"Spain%20-%20LaLiga/Real%20Sociedad.png"],["Sevilla FC",2,"Spain%20-%20LaLiga/Sevilla%20FC.png"],["Valencia CF",2,"Spain%20-%20LaLiga/Valencia%20CF.png"],["Villarreal CF",2,"Spain%20-%20LaLiga/Villarreal%20CF.png"],["AC Milan",3,"Italy%20-%20Serie%20A/AC%20Milan.png"],["AC Monza",3,"Italy%20-%20Serie%20A/AC%20Monza.png"],["ACF Fiorentina",3,"Italy%20-%20Serie%20A/ACF%20Fiorentina.png"],["AS Roma",3,"Italy%20-%20Serie%20A/AS%20Roma.png"],["Atalanta BC",3,"Italy%20-%20Serie%20A/Atalanta%20BC.png"],["Bologna FC 1909",3,"Italy%20-%20Serie%20A/Bologna%20FC%201909.png"],["Cagliari Calcio",3,"Italy%20-%20Serie%20A/Cagliari%20Calcio.png"],["Como 1907",3,"Italy%20-%20Serie%20A/Como%201907.png"],["Frosinone Calcio",3,"Italy%20-%20Serie%20A/Frosinone%20Calcio.png"],["Genoa CFC",3,"Italy%20-%20Serie%20A/Genoa%20CFC.png"],["Inter Milan",3,"Italy%20-%20Serie%20A/Inter%20Milan.png"],["Juventus FC",3,"Italy%20-%20Serie%20A/Juventus%20FC.png"],["Parma Calcio 1913",3,"Italy%20-%20Serie%20A/Parma%20Calcio%201913.png"],["SS Lazio",3,"Italy%20-%20Serie%20A/SS%20Lazio.png"],["SSC Napoli",3,"Italy%20-%20Serie%20A/SSC%20Napoli.png"],["Torino FC",3,"Italy%20-%20Serie%20A/Torino%20FC.png"],["US Lecce",3,"Italy%20-%20Serie%20A/US%20Lecce.png"],["US Sassuolo",3,"Italy%20-%20Serie%20A/US%20Sassuolo.png"],["Udinese Calcio",3,"Italy%20-%20Serie%20A/Udinese%20Calcio.png"],["Venezia FC",3,"Italy%20-%20Serie%20A/Venezia%20FC.png"],["1.FC Union Berlin",4,"Germany%20-%20Bundesliga/1.FC%20Union%20Berlin.png"],["1.FSV Mainz 05",4,"Germany%20-%20Bundesliga/1.FSV%20Mainz%2005.png"],["Bayer 04 Leverkusen",4,"Germany%20-%20Bundesliga/Bayer%2004%20Leverkusen.png"],["Bayern Munich",4,"Germany%20-%20Bundesliga/Bayern%20Munich.png"],["Borussia Dortmund",4,"Germany%20-%20Bundesliga/Borussia%20Dortmund.png"],["Eintracht Frankfurt",4,"Germany%20-%20Bundesliga/Eintracht%20Frankfurt.png"],["FC Augsburg",4,"Germany%20-%20Bundesliga/FC%20Augsburg.png"],["FC Schalke 04",4,"Germany%20-%20Bundesliga/FC%20Schalke%2004.png"],["Hamburger SV",4,"Germany%20-%20Bundesliga/Hamburger%20SV.png"],["RB Leipzig",4,"Germany%20-%20Bundesliga/RB%20Leipzig.png"],["SC Freiburg",4,"Germany%20-%20Bundesliga/SC%20Freiburg.png"],["SC Paderborn 07",4,"Germany%20-%20Bundesliga/SC%20Paderborn%2007.png"],["SV 07 Elversberg",4,"Germany%20-%20Bundesliga/SV%2007%20Elversberg.png"],["SV Werder Bremen",4,"Germany%20-%20Bundesliga/SV%20Werder%20Bremen.png"],["TSG 1899 Hoffenheim",4,"Germany%20-%20Bundesliga/TSG%201899%20Hoffenheim.png"],["VfB Stuttgart",4,"Germany%20-%20Bundesliga/VfB%20Stuttgart.png"],["AJ Auxerre",5,"France%20-%20Ligue%201/AJ%20Auxerre.png"],["AS Monaco",5,"France%20-%20Ligue%201/AS%20Monaco.png"],["Angers SCO",5,"France%20-%20Ligue%201/Angers%20SCO.png"],["ESTAC Troyes",5,"France%20-%20Ligue%201/ESTAC%20Troyes.png"],["FC Lorient",5,"France%20-%20Ligue%201/FC%20Lorient.png"],["FC Toulouse",5,"France%20-%20Ligue%201/FC%20Toulouse.png"],["LOSC Lille",5,"France%20-%20Ligue%201/LOSC%20Lille.png"],["Le Havre AC",5,"France%20-%20Ligue%201/Le%20Havre%20AC.png"],["Le Mans FC",5,"France%20-%20Ligue%201/Le%20Mans%20FC.png"],["OGC Nice",5,"France%20-%20Ligue%201/OGC%20Nice.png"],["Olympique Lyon",5,"France%20-%20Ligue%201/Olympique%20Lyon.png"],["Olympique Marseille",5,"France%20-%20Ligue%201/Olympique%20Marseille.png"],["Paris FC",5,"France%20-%20Ligue%201/Paris%20FC.png"],["Paris Saint-Germain",5,"France%20-%20Ligue%201/Paris%20Saint-Germain.png"],["RC Lens",5,"France%20-%20Ligue%201/RC%20Lens.png"],["RC Strasbourg Alsace",5,"France%20-%20Ligue%201/RC%20Strasbourg%20Alsace.png"],["Stade Brestois 29",5,"France%20-%20Ligue%201/Stade%20Brestois%2029.png"],["Stade Rennais FC",5,"France%20-%20Ligue%201/Stade%20Rennais%20FC.png"],["Botafogo",6,"FCL::CBF/clubs/001_Botafogo/png/Botafogo-de-Futebol-e-Regatas-v1942.png"],["Flamengo",6,"FCL::CBF/clubs/002_Flamengo/png/Clube-de-Regatas-do-Flamengo-v2018-graph.png"],["Fluminense",6,"FCL::CBF/clubs/003_Fluminense/png/Fluminense-Football-Club-v2015.png"],["Palmeiras",6,"FCL::CBF/clubs/004_Palmeiras/png/Sociedade-Esportiva-Palmeiras-v1989.png"],["CF Monterrey",7,"FCL::FMF/clubs/001_CF%20Monterrey/png/Club-de-Futbol-Monterrey-v2011.png"],["CF Pachuca",7,"FCL::FMF/clubs/003_CF%20Pachuca/png/Club-de-Futbol-Pachuca-v2007.png"],["Club Leon",7,"FCL::FMF/clubs/002_Club%20Leon/png/Club-Leon-v2024-comm.png"],["CD Nacional",8,"Portugal%20-%20Liga%20Portugal/CD%20Nacional.png"],["CD Santa Clara",8,"Portugal%20-%20Liga%20Portugal/CD%20Santa%20Clara.png"],["CF Estrela Amadora",8,"Portugal%20-%20Liga%20Portugal/CF%20Estrela%20Amadora.png"],["Casa Pia AC",8,"Portugal%20-%20Liga%20Portugal/Casa%20Pia%20AC.png"],["FC Alverca",8,"Portugal%20-%20Liga%20Portugal/FC%20Alverca.png"],["FC Arouca",8,"Portugal%20-%20Liga%20Portugal/FC%20Arouca.png"],["FC Porto",8,"Portugal%20-%20Liga%20Portugal/FC%20Porto.png"],["GD Estoril Praia",8,"Portugal%20-%20Liga%20Portugal/GD%20Estoril%20Praia.png"],["Gil Vicente FC",8,"Portugal%20-%20Liga%20Portugal/Gil%20Vicente%20FC.png"],["Moreirense FC",8,"Portugal%20-%20Liga%20Portugal/Moreirense%20FC.png"],["Rio Ave FC",8,"Portugal%20-%20Liga%20Portugal/Rio%20Ave%20FC.png"],["SC Braga",8,"Portugal%20-%20Liga%20Portugal/SC%20Braga.png"],["SL Benfica",8,"Portugal%20-%20Liga%20Portugal/SL%20Benfica.png"],["Sporting CP",8,"Portugal%20-%20Liga%20Portugal/Sporting%20CP.png"],["ADO Den Haag",9,"Netherlands%20-%20Eredivisie/ADO%20Den%20Haag.png"],["AZ Alkmaar",9,"Netherlands%20-%20Eredivisie/AZ%20Alkmaar.png"],["Ajax Amsterdam",9,"Netherlands%20-%20Eredivisie/Ajax%20Amsterdam.png"],["Excelsior Rotterdam",9,"Netherlands%20-%20Eredivisie/Excelsior%20Rotterdam.png"],["FC Groningen",9,"Netherlands%20-%20Eredivisie/FC%20Groningen.png"],["FC Twente Enschede",9,"Netherlands%20-%20Eredivisie/FC%20Twente%20Enschede.png"],["FC Utrecht",9,"Netherlands%20-%20Eredivisie/FC%20Utrecht.png"],["Feyenoord Rotterdam",9,"Netherlands%20-%20Eredivisie/Feyenoord%20Rotterdam.png"],["Fortuna Sittard",9,"Netherlands%20-%20Eredivisie/Fortuna%20Sittard.png"],["Go Ahead Eagles",9,"Netherlands%20-%20Eredivisie/Go%20Ahead%20Eagles.png"],["NEC Nijmegen",9,"Netherlands%20-%20Eredivisie/NEC%20Nijmegen.png"],["PEC Zwolle",9,"Netherlands%20-%20Eredivisie/PEC%20Zwolle.png"],["PSV Eindhoven",9,"Netherlands%20-%20Eredivisie/PSV%20Eindhoven.png"],["SC Cambuur Leeuwarden",9,"Netherlands%20-%20Eredivisie/SC%20Cambuur%20Leeuwarden.png"],["SC Heerenveen",9,"Netherlands%20-%20Eredivisie/SC%20Heerenveen.png"],["SC Telstar",9,"Netherlands%20-%20Eredivisie/SC%20Telstar.png"],["Sparta Rotterdam",9,"Netherlands%20-%20Eredivisie/Sparta%20Rotterdam.png"],["Willem II Tilburg",9,"Netherlands%20-%20Eredivisie/Willem%20II%20Tilburg.png"],["Austria Vienna",10,"Austria%20-%20Bundesliga/Austria%20Vienna.png"],["Grazer AK 1902",10,"Austria%20-%20Bundesliga/Grazer%20AK%201902.png"],["LASK",10,"Austria%20-%20Bundesliga/LASK.png"],["Rapid Vienna",10,"Austria%20-%20Bundesliga/Rapid%20Vienna.png"],["Red Bull Salzburg",10,"Austria%20-%20Bundesliga/Red%20Bull%20Salzburg.png"],["SC Austria Lustenau",10,"Austria%20-%20Bundesliga/SC%20Austria%20Lustenau.png"],["SCR Altach",10,"Austria%20-%20Bundesliga/SCR%20Altach.png"],["SK Sturm Graz",10,"Austria%20-%20Bundesliga/SK%20Sturm%20Graz.png"],["SV Ried",10,"Austria%20-%20Bundesliga/SV%20Ried.png"],["TSV Hartberg",10,"Austria%20-%20Bundesliga/TSV%20Hartberg.png"],["WSG Tirol",10,"Austria%20-%20Bundesliga/WSG%20Tirol.png"],["Wolfsberger AC",10,"Austria%20-%20Bundesliga/Wolfsberger%20AC.png"],["Cercle Brugge",11,"Belgium%20-%20Jupiler%20Pro%20League/Cercle%20Brugge.png"],["Club Brugge KV",11,"Belgium%20-%20Jupiler%20Pro%20League/Club%20Brugge%20KV.png"],["KAA Gent",11,"Belgium%20-%20Jupiler%20Pro%20League/KAA%20Gent.png"],["KRC Genk",11,"Belgium%20-%20Jupiler%20Pro%20League/KRC%20Genk.png"],["KV Kortrijk",11,"Belgium%20-%20Jupiler%20Pro%20League/KV%20Kortrijk.png"],["KV Mechelen",11,"Belgium%20-%20Jupiler%20Pro%20League/KV%20Mechelen.png"],["KVC Westerlo",11,"Belgium%20-%20Jupiler%20Pro%20League/KVC%20Westerlo.png"],["Lommel SK",11,"Belgium%20-%20Jupiler%20Pro%20League/Lommel%20SK.png"],["Oud-Heverlee Leuven",11,"Belgium%20-%20Jupiler%20Pro%20League/Oud-Heverlee%20Leuven.png"],["RSC Anderlecht",11,"Belgium%20-%20Jupiler%20Pro%20League/RSC%20Anderlecht.png"],["Royal Antwerp FC",11,"Belgium%20-%20Jupiler%20Pro%20League/Royal%20Antwerp%20FC.png"],["Royal Charleroi SC",11,"Belgium%20-%20Jupiler%20Pro%20League/Royal%20Charleroi%20SC.png"],["SK Beveren",11,"Belgium%20-%20Jupiler%20Pro%20League/SK%20Beveren.png"],["Sint-Truidense VV",11,"Belgium%20-%20Jupiler%20Pro%20League/Sint-Truidense%20VV.png"],["Union Saint-Gilloise",11,"Belgium%20-%20Jupiler%20Pro%20League/Union%20Saint-Gilloise.png"],["Zulte Waregem",11,"Belgium%20-%20Jupiler%20Pro%20League/Zulte%20Waregem.png"],["Arda Kardzhali",12,"Bulgaria%20-%20efbet%20Liga/Arda%20Kardzhali.png"],["Botev Plovdiv",12,"Bulgaria%20-%20efbet%20Liga/Botev%20Plovdiv.png"],["Botev Vratsa",12,"Bulgaria%20-%20efbet%20Liga/Botev%20Vratsa.png"],["CSKA 1948",12,"Bulgaria%20-%20efbet%20Liga/CSKA%201948.png"],["CSKA Sofia",12,"Bulgaria%20-%20efbet%20Liga/CSKA%20Sofia.png"],["Cherno More Varna",12,"Bulgaria%20-%20efbet%20Liga/Cherno%20More%20Varna.png"],["Dunav Ruse",12,"Bulgaria%20-%20efbet%20Liga/Dunav%20Ruse.png"],["Levski Sofia",12,"Bulgaria%20-%20efbet%20Liga/Levski%20Sofia.png"],["Lokomotiv Plovdiv",12,"Bulgaria%20-%20efbet%20Liga/Lokomotiv%20Plovdiv.png"],["Lokomotiv Sofia",12,"Bulgaria%20-%20efbet%20Liga/Lokomotiv%20Sofia.png"],["Ludogorets Razgrad",12,"Bulgaria%20-%20efbet%20Liga/Ludogorets%20Razgrad.png"],["Septemvri Sofia",12,"Bulgaria%20-%20efbet%20Liga/Septemvri%20Sofia.png"],["Slavia Sofia",12,"Bulgaria%20-%20efbet%20Liga/Slavia%20Sofia.png"],["Spartak Varna",12,"Bulgaria%20-%20efbet%20Liga/Spartak%20Varna.png"],["GNK Dinamo Zagreb",13,"Croatia%20-%20SuperSport%20HNL/GNK%20Dinamo%20Zagreb.png"],["HNK Gorica",13,"Croatia%20-%20SuperSport%20HNL/HNK%20Gorica.png"],["HNK Hajduk Split",13,"Croatia%20-%20SuperSport%20HNL/HNK%20Hajduk%20Split.png"],["HNK Rijeka",13,"Croatia%20-%20SuperSport%20HNL/HNK%20Rijeka.png"],["NK Istra 1961",13,"Croatia%20-%20SuperSport%20HNL/NK%20Istra%201961.png"],["NK Lokomotiva Zagreb",13,"Croatia%20-%20SuperSport%20HNL/NK%20Lokomotiva%20Zagreb.png"],["NK Osijek",13,"Croatia%20-%20SuperSport%20HNL/NK%20Osijek.png"],["NK Rudes",13,"Croatia%20-%20SuperSport%20HNL/NK%20Rudes.png"],["NK Varazdin",13,"Croatia%20-%20SuperSport%20HNL/NK%20Varazdin.png"],["Slaven Belupo Koprivnica",13,"Croatia%20-%20SuperSport%20HNL/Slaven%20Belupo%20Koprivnica.png"],["1.FC Slovacko",14,"Czech%20Republic%20-%20Chance%20Liga/1.FC%20Slovacko.png"],["AC Sparta Prague",14,"Czech%20Republic%20-%20Chance%20Liga/AC%20Sparta%20Prague.png"],["Bohemians Prague 1905",14,"Czech%20Republic%20-%20Chance%20Liga/Bohemians%20Prague%201905.png"],["FC Banik Ostrava",14,"Czech%20Republic%20-%20Chance%20Liga/FC%20Banik%20Ostrava.png"],["FC Hradec Kralove",14,"Czech%20Republic%20-%20Chance%20Liga/FC%20Hradec%20Kralove.png"],["FC Slovan Liberec",14,"Czech%20Republic%20-%20Chance%20Liga/FC%20Slovan%20Liberec.png"],["FC Viktoria Plzen",14,"Czech%20Republic%20-%20Chance%20Liga/FC%20Viktoria%20Plzen.png"],["FC Zbrojovka Brno",14,"Czech%20Republic%20-%20Chance%20Liga/FC%20Zbrojovka%20Brno.png"],["FC Zlin",14,"Czech%20Republic%20-%20Chance%20Liga/FC%20Zlin.png"],["FK Jablonec",14,"Czech%20Republic%20-%20Chance%20Liga/FK%20Jablonec.png"],["FK Mlada Boleslav",14,"Czech%20Republic%20-%20Chance%20Liga/FK%20Mlada%20Boleslav.png"],["FK Pardubice",14,"Czech%20Republic%20-%20Chance%20Liga/FK%20Pardubice.png"],["FK Teplice",14,"Czech%20Republic%20-%20Chance%20Liga/FK%20Teplice.png"],["SK Artis Brno",14,"Czech%20Republic%20-%20Chance%20Liga/SK%20Artis%20Brno.png"],["SK Sigma Olomouc",14,"Czech%20Republic%20-%20Chance%20Liga/SK%20Sigma%20Olomouc.png"],["SK Slavia Prague",14,"Czech%20Republic%20-%20Chance%20Liga/SK%20Slavia%20Prague.png"],["AC Horsens",15,"Denmark%20-%20Superliga/AC%20Horsens.png"],["Aarhus GF",15,"Denmark%20-%20Superliga/Aarhus%20GF.png"],["FC Copenhagen",15,"Denmark%20-%20Superliga/FC%20Copenhagen.png"],["FC Midtjylland",15,"Denmark%20-%20Superliga/FC%20Midtjylland.png"],["FC Nordsjaelland",15,"Denmark%20-%20Superliga/FC%20Nordsjaelland.png"],["Lyngby Boldklub",15,"Denmark%20-%20Superliga/Lyngby%20Boldklub.png"],["Odense Boldklub",15,"Denmark%20-%20Superliga/Odense%20Boldklub.png"],["Randers FC",15,"Denmark%20-%20Superliga/Randers%20FC.png"],["Silkeborg IF",15,"Denmark%20-%20Superliga/Silkeborg%20IF.png"],["Viborg FF",15,"Denmark%20-%20Superliga/Viborg%20FF.png"],["AE Kifisia",16,"Greece%20-%20Super%20League%201/AE%20Kifisia.png"],["AEK Athens",16,"Greece%20-%20Super%20League%201/AEK%20Athens.png"],["Aris Thessaloniki",16,"Greece%20-%20Super%20League%201/Aris%20Thessaloniki.png"],["Asteras Aktor",16,"Greece%20-%20Super%20League%201/Asteras%20Aktor.png"],["Atromitos Athens",16,"Greece%20-%20Super%20League%201/Atromitos%20Athens.png"],["Iraklis Thessaloniki",16,"Greece%20-%20Super%20League%201/Iraklis%20Thessaloniki.png"],["Kalamata FC",16,"Greece%20-%20Super%20League%201/Kalamata%20FC.png"],["Levadiakos",16,"Greece%20-%20Super%20League%201/Levadiakos.png"],["OFI Crete",16,"Greece%20-%20Super%20League%201/OFI%20Crete.png"],["Olympiacos Piraeus",16,"Greece%20-%20Super%20League%201/Olympiacos%20Piraeus.png"],["PAOK Thessaloniki",16,"Greece%20-%20Super%20League%201/PAOK%20Thessaloniki.png"],["Panathinaikos",16,"Greece%20-%20Super%20League%201/Panathinaikos.png"],["Panetolikos",16,"Greece%20-%20Super%20League%201/Panetolikos.png"],["Volos NFC",16,"Greece%20-%20Super%20League%201/Volos%20NFC.png"],["Beitar Jerusalem",17,"Israel%20-%20Ligat%20ha%27Al/Beitar%20Jerusalem.png"],["Hapoel Beer Sheva",17,"Israel%20-%20Ligat%20ha%27Al/Hapoel%20Beer%20Sheva.png"],["Hapoel Haifa",17,"Israel%20-%20Ligat%20ha%27Al/Hapoel%20Haifa.png"],["Hapoel Jerusalem",17,"Israel%20-%20Ligat%20ha%27Al/Hapoel%20Jerusalem.png"],["Hapoel Petah Tikva",17,"Israel%20-%20Ligat%20ha%27Al/Hapoel%20Petah%20Tikva.png"],["Hapoel Ramat Gan",17,"Israel%20-%20Ligat%20ha%27Al/Hapoel%20Ramat%20Gan.png"],["Hapoel Tel Aviv",17,"Israel%20-%20Ligat%20ha%27Al/Hapoel%20Tel%20Aviv.png"],["Ihud Bnei Sakhnin",17,"Israel%20-%20Ligat%20ha%27Al/Ihud%20Bnei%20Sakhnin.png"],["Ironi Kiryat Shmona",17,"Israel%20-%20Ligat%20ha%27Al/Ironi%20Kiryat%20Shmona.png"],["Ironi Tiberias",17,"Israel%20-%20Ligat%20ha%27Al/Ironi%20Tiberias.png"],["Maccabi Haifa",17,"Israel%20-%20Ligat%20ha%27Al/Maccabi%20Haifa.png"],["Maccabi Netanya",17,"Israel%20-%20Ligat%20ha%27Al/Maccabi%20Netanya.png"],["Maccabi Petah Tikva",17,"Israel%20-%20Ligat%20ha%27Al/Maccabi%20Petah%20Tikva.png"],["Maccabi Tel Aviv",17,"Israel%20-%20Ligat%20ha%27Al/Maccabi%20Tel%20Aviv.png"],["Aalesunds FK",18,"Norway%20-%20Eliteserien/Aalesunds%20FK.png"],["Fredrikstad FK",18,"Norway%20-%20Eliteserien/Fredrikstad%20FK.png"],["Hamarkameratene",18,"Norway%20-%20Eliteserien/Hamarkameratene.png"],["IK Start",18,"Norway%20-%20Eliteserien/IK%20Start.png"],["KFUM-Kameratene Oslo",18,"Norway%20-%20Eliteserien/KFUM-Kameratene%20Oslo.png"],["Kristiansund BK",18,"Norway%20-%20Eliteserien/Kristiansund%20BK.png"],["Molde FK",18,"Norway%20-%20Eliteserien/Molde%20FK.png"],["Rosenborg BK",18,"Norway%20-%20Eliteserien/Rosenborg%20BK.png"],["SK Brann",18,"Norway%20-%20Eliteserien/SK%20Brann.png"],["Sandefjord Fotball",18,"Norway%20-%20Eliteserien/Sandefjord%20Fotball.png"],["Sarpsborg 08 FF",18,"Norway%20-%20Eliteserien/Sarpsborg%2008%20FF.png"],["Viking FK",18,"Norway%20-%20Eliteserien/Viking%20FK.png"],["Cracovia",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Cracovia.png"],["GKS Katowice",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/GKS%20Katowice.png"],["Jagiellonia Bialystok",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Jagiellonia%20Bialystok.png"],["Korona Kielce",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Korona%20Kielce.png"],["Lech Poznan",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Lech%20Poznan.png"],["Legia Warszawa",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Legia%20Warszawa.png"],["Motor Lublin",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Motor%20Lublin.png"],["Piast Gliwice",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Piast%20Gliwice.png"],["Pogon Szczecin",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Pogon%20Szczecin.png"],["Radomiak Radom",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Radomiak%20Radom.png"],["Slask Wroclaw",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Slask%20Wroclaw.png"],["Widzew Lodz",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Widzew%20Lodz.png"],["Wieczysta Krakow",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Wieczysta%20Krakow.png"],["Wisla Plock",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Wisla%20Plock.png"],["Zaglebie Lubin",19,"Poland%20-%20PKO%20BP%20Ekstraklasa/Zaglebie%20Lubin.png"],["ACSC FC Arges",20,"Romania%20-%20SuperLiga/ACSC%20FC%20Arges.png"],["CFR Cluj",20,"Romania%20-%20SuperLiga/CFR%20Cluj.png"],["Corvinul Hunedoara",20,"Romania%20-%20SuperLiga/Corvinul%20Hunedoara.png"],["FC Botosani",20,"Romania%20-%20SuperLiga/FC%20Botosani.png"],["FC Dinamo 1948",20,"Romania%20-%20SuperLiga/FC%20Dinamo%201948.png"],["FC Rapid 1923",20,"Romania%20-%20SuperLiga/FC%20Rapid%201923.png"],["FC Universitatea Cluj",20,"Romania%20-%20SuperLiga/FC%20Universitatea%20Cluj.png"],["FC Voluntari",20,"Romania%20-%20SuperLiga/FC%20Voluntari.png"],["FCSB",20,"Romania%20-%20SuperLiga/FCSB.png"],["FCV Farul Constanta",20,"Romania%20-%20SuperLiga/FCV%20Farul%20Constanta.png"],["FK Csikszereda Miercurea Ciuc",20,"Romania%20-%20SuperLiga/FK%20Csikszereda%20Miercurea%20Ciuc.png"],["Petrolul Ploiesti",20,"Romania%20-%20SuperLiga/Petrolul%20Ploiesti.png"],["SC Otelul Galati",20,"Romania%20-%20SuperLiga/SC%20Otelul%20Galati.png"],["Sepsi OSK Sf. Gheorghe",20,"Romania%20-%20SuperLiga/Sepsi%20OSK%20Sf.%20Gheorghe.png"],["UTA Arad",20,"Romania%20-%20SuperLiga/UTA%20Arad.png"],["Universitatea Craiova",20,"Romania%20-%20SuperLiga/Universitatea%20Craiova.png"],["Akhmat Grozny",21,"Russia%20-%20Premier%20Liga/Akhmat%20Grozny.png"],["Akron Tolyatti",21,"Russia%20-%20Premier%20Liga/Akron%20Tolyatti.png"],["Baltika Kaliningrad",21,"Russia%20-%20Premier%20Liga/Baltika%20Kaliningrad.png"],["CSKA Moscow",21,"Russia%20-%20Premier%20Liga/CSKA%20Moscow.png"],["Dinamo Makhachkala",21,"Russia%20-%20Premier%20Liga/Dinamo%20Makhachkala.png"],["Dynamo Moscow",21,"Russia%20-%20Premier%20Liga/Dynamo%20Moscow.png"],["FC Krasnodar",21,"Russia%20-%20Premier%20Liga/FC%20Krasnodar.png"],["FC Orenburg",21,"Russia%20-%20Premier%20Liga/FC%20Orenburg.png"],["FC Rostov",21,"Russia%20-%20Premier%20Liga/FC%20Rostov.png"],["Fakel Voronezh",21,"Russia%20-%20Premier%20Liga/Fakel%20Voronezh.png"],["Krylya Sovetov Samara",21,"Russia%20-%20Premier%20Liga/Krylya%20Sovetov%20Samara.png"],["Lokomotiv Moscow",21,"Russia%20-%20Premier%20Liga/Lokomotiv%20Moscow.png"],["Rodina Moscow",21,"Russia%20-%20Premier%20Liga/Rodina%20Moscow.png"],["Rubin Kazan",21,"Russia%20-%20Premier%20Liga/Rubin%20Kazan.png"],["Spartak Moscow",21,"Russia%20-%20Premier%20Liga/Spartak%20Moscow.png"],["Zenit St. Petersburg",21,"Russia%20-%20Premier%20Liga/Zenit%20St.%20Petersburg.png"],["Aberdeen FC",22,"Scotland%20-%20Scottish%20Premiership/Aberdeen%20FC.png"],["Celtic FC",22,"Scotland%20-%20Scottish%20Premiership/Celtic%20FC.png"],["Dundee FC",22,"Scotland%20-%20Scottish%20Premiership/Dundee%20FC.png"],["Dundee United FC",22,"Scotland%20-%20Scottish%20Premiership/Dundee%20United%20FC.png"],["Falkirk FC",22,"Scotland%20-%20Scottish%20Premiership/Falkirk%20FC.png"],["Heart of Midlothian FC",22,"Scotland%20-%20Scottish%20Premiership/Heart%20of%20Midlothian%20FC.png"],["Hibernian FC",22,"Scotland%20-%20Scottish%20Premiership/Hibernian%20FC.png"],["Kilmarnock FC",22,"Scotland%20-%20Scottish%20Premiership/Kilmarnock%20FC.png"],["Motherwell FC",22,"Scotland%20-%20Scottish%20Premiership/Motherwell%20FC.png"],["Rangers FC",22,"Scotland%20-%20Scottish%20Premiership/Rangers%20FC.png"],["St. Johnstone FC",22,"Scotland%20-%20Scottish%20Premiership/St.%20Johnstone%20FC.png"],["St. Mirren FC",22,"Scotland%20-%20Scottish%20Premiership/St.%20Mirren%20FC.png"],["FK Cukaricki",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Cukaricki.png"],["FK IMT Belgrad",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20IMT%20Belgrad.png"],["FK Macva Sabac",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Macva%20Sabac.png"],["FK Mladost Lucani",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Mladost%20Lucani.png"],["FK Novi Pazar",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Novi%20Pazar.png"],["FK Partizan Belgrade",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Partizan%20Belgrade.png"],["FK Radnicki 1923 Kragujevac",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Radnicki%201923%20Kragujevac.png"],["FK Radnicki Nis",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Radnicki%20Nis.png"],["FK Radnik Surdulica",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Radnik%20Surdulica.png"],["FK Vojvodina Novi Sad",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Vojvodina%20Novi%20Sad.png"],["FK Zeleznicar Pancevo",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Zeleznicar%20Pancevo.png"],["FK Zemun",23,"Serbia%20-%20Super%20liga%20Srbije/FK%20Zemun.png"],["OFK Beograd",23,"Serbia%20-%20Super%20liga%20Srbije/OFK%20Beograd.png"],["Red Star Belgrade",23,"Serbia%20-%20Super%20liga%20Srbije/Red%20Star%20Belgrade.png"],["AIK",24,"Sweden%20-%20Allsvenskan/AIK.png"],["Degerfors IF",24,"Sweden%20-%20Allsvenskan/Degerfors%20IF.png"],["GAIS",24,"Sweden%20-%20Allsvenskan/GAIS.png"],["Halmstads BK",24,"Sweden%20-%20Allsvenskan/Halmstads%20BK.png"],["Hammarby IF",24,"Sweden%20-%20Allsvenskan/Hammarby%20IF.png"],["IF Brommapojkarna",24,"Sweden%20-%20Allsvenskan/IF%20Brommapojkarna.png"],["IF Elfsborg",24,"Sweden%20-%20Allsvenskan/IF%20Elfsborg.png"],["IK Sirius",24,"Sweden%20-%20Allsvenskan/IK%20Sirius.png"],["Kalmar FF",24,"Sweden%20-%20Allsvenskan/Kalmar%20FF.png"],["BSC Young Boys",25,"Switzerland%20-%20Super%20League/BSC%20Young%20Boys.png"],["FC Basel 1893",25,"Switzerland%20-%20Super%20League/FC%20Basel%201893.png"],["FC Lausanne-Sport",25,"Switzerland%20-%20Super%20League/FC%20Lausanne-Sport.png"],["FC Lugano",25,"Switzerland%20-%20Super%20League/FC%20Lugano.png"],["FC Luzern",25,"Switzerland%20-%20Super%20League/FC%20Luzern.png"],["FC Sion",25,"Switzerland%20-%20Super%20League/FC%20Sion.png"],["FC St. Gallen 1879",25,"Switzerland%20-%20Super%20League/FC%20St.%20Gallen%201879.png"],["FC Thun",25,"Switzerland%20-%20Super%20League/FC%20Thun.png"],["FC Vaduz",25,"Switzerland%20-%20Super%20League/FC%20Vaduz.png"],["Grasshopper Club Zurich",25,"Switzerland%20-%20Super%20League/Grasshopper%20Club%20Zurich.png"],["Servette FC",25,"Switzerland%20-%20Super%20League/Servette%20FC.png"],["Bukovyna Chernivtsi",26,"Ukraine%20-%20Premier%20Liga/Bukovyna%20Chernivtsi.png"],["Chornomorets Odesa",26,"Ukraine%20-%20Premier%20Liga/Chornomorets%20Odesa.png"],["Dynamo Kyiv",26,"Ukraine%20-%20Premier%20Liga/Dynamo%20Kyiv.png"],["Epicentr Kamyanets-Podilskyi",26,"Ukraine%20-%20Premier%20Liga/Epicentr%20Kamyanets-Podilskyi.png"],["FC Kharkiv",26,"Ukraine%20-%20Premier%20Liga/FC%20Kharkiv.png"],["FC Kudrivka",26,"Ukraine%20-%20Premier%20Liga/FC%20Kudrivka.png"],["Karpaty Lviv",26,"Ukraine%20-%20Premier%20Liga/Karpaty%20Lviv.png"],["Kolos Kovalivka",26,"Ukraine%20-%20Premier%20Liga/Kolos%20Kovalivka.png"],["Kryvbas Kryvyi Rig",26,"Ukraine%20-%20Premier%20Liga/Kryvbas%20Kryvyi%20Rig.png"],["LNZ Cherkasy",26,"Ukraine%20-%20Premier%20Liga/LNZ%20Cherkasy.png"],["Livyi Bereg Kyiv",26,"Ukraine%20-%20Premier%20Liga/Livyi%20Bereg%20Kyiv.png"],["NK Veres Rivne",26,"Ukraine%20-%20Premier%20Liga/NK%20Veres%20Rivne.png"],["Obolon Kyiv",26,"Ukraine%20-%20Premier%20Liga/Obolon%20Kyiv.png"],["Polissya Zhytomyr",26,"Ukraine%20-%20Premier%20Liga/Polissya%20Zhytomyr.png"],["Shakhtar Donetsk",26,"Ukraine%20-%20Premier%20Liga/Shakhtar%20Donetsk.png"],["Zorya Lugansk",26,"Ukraine%20-%20Premier%20Liga/Zorya%20Lugansk.png"]];
+
+
+var CLUB_BASE = "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/";
+var FCL_BASE = "https://raw.githubusercontent.com/FCLOGO/fclogo.top/main/src/data/logos/";
+function clubImg(path){
+  if(path.indexOf("FCL::")===0) return FCL_BASE + path.slice(5);
+  return CLUB_BASE + path;
+}
+
+var NATIONS = [
+ ["Argentina","ar"],["Brasil","br"],["Uruguay","uy"],["Chile","cl"],["Paraguay","py"],
+ ["Colombia","co"],["Perú","pe"],["Ecuador","ec"],["Bolivia","bo"],["Venezuela","ve"],
+ ["México","mx"],["Estados Unidos","us"],["Canadá","ca"],
+ ["España","es"],["Francia","fr"],["Inglaterra","gb-eng"],["Alemania","de"],["Italia","it"],
+ ["Portugal","pt"],["Países Bajos","nl"],["Bélgica","be"],["Croacia","hr"],["Suiza","ch"],
+ ["Dinamarca","dk"],["Suecia","se"],["Noruega","no"],["Polonia","pl"],["Austria","at"],
+ ["Escocia","gb-sct"],["Gales","gb-wls"],["Serbia","rs"],["Turquía","tr"],["Grecia","gr"],
+ ["Japón","jp"],["Corea del Sur","kr"],["Australia","au"],["Marruecos","ma"],["Senegal","sn"],
+ ["Nigeria","ng"],["Ghana","gh"],["Egipto","eg"],["Costa de Marfil","ci"],["Camerún","cm"]
+];
+function flagImg(code){ return "https://flagcdn.com/w80/" + code + ".png"; }
+
+function wm(file){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file) + "?width=120"; }
+var CLUB_TROPHIES = [
+ {n:"Premier League",c:"Inglaterra",e:"🦁",img:wm("Premier League Trophy Icon.png")},
+ {n:"FA Cup",c:"Inglaterra",e:"🏆",img:wm("FA Cup Trophy.png")},
+ {n:"Carabao Cup",c:"Inglaterra",e:"🍷",img:""},
+ {n:"Community Shield",c:"Inglaterra",e:"🛡️",img:""},
+ {n:"La Liga",c:"España",e:"🇪🇸",img:wm("Trofeo de LaLiga.png")},
+ {n:"Copa del Rey",c:"España",e:"👑",img:wm("Copa del rey trophy.png")},
+ {n:"Supercopa de España",c:"España",e:"⚡",img:""},
+ {n:"Serie A",c:"Italia",e:"🇮🇹",img:wm("Coppa Campioni d'Italia.png")},
+ {n:"Coppa Italia",c:"Italia",e:"🏅",img:wm("Coppa Italia trophy.png")},
+ {n:"Supercoppa Italiana",c:"Italia",e:"⭐",img:""},
+ {n:"Bundesliga",c:"Alemania",e:"🇩🇪",img:wm("Meisterschale (cropped).jpg")},
+ {n:"DFB-Pokal",c:"Alemania",e:"🏆",img:wm("DFB-Pokal (Trophy).jpg")},
+ {n:"Ligue 1",c:"Francia",e:"🇫🇷",img:wm("Trophée Ligue 1 Hexagoal.jpg")},
+ {n:"Coupe de France",c:"Francia",e:"⚜️",img:wm("Coupe de France trophy.jpg")},
+ {n:"Liga Portugal",c:"Portugal",e:"🇵🇹",img:""},
+ {n:"Eredivisie",c:"Países Bajos",e:"🇳🇱",img:""},
+ {n:"Champions League",c:"Europa",e:"⭐",img:wm("Trofeo UEFA Champions League.jpg")},
+ {n:"Europa League",c:"Europa",e:"🟠",img:wm("UEFA Europa League trophy.jpg")},
+ {n:"Conference League",c:"Europa",e:"🟢",img:wm("Trofeo UEFA Europa Conference League.svg")},
+ {n:"Supercopa UEFA",c:"Europa",e:"💫",img:wm("UEFA Super Cup Trophy.jpg")},
+ {n:"Copa Libertadores",c:"Sudamérica",e:"🏆",img:wm("328-3287452 copa-libertadores-primer-trofeo-hd-png-download.png")},
+ {n:"Copa Sudamericana",c:"Sudamérica",e:"🥈",img:""},
+ {n:"Recopa Sudamericana",c:"Sudamérica",e:"🎖️",img:""},
+ {n:"Liga Profesional Argentina",c:"Argentina",e:"🇦🇷",img:""},
+ {n:"Copa Argentina",c:"Argentina",e:"🏆",img:""},
+ {n:"Copa de la Liga",c:"Argentina",e:"⚽",img:""},
+ {n:"Supercopa Argentina",c:"Argentina",e:"👑",img:""},
+ {n:"Trofeo de Campeones",c:"Argentina",e:"🥇",img:""},
+ {n:"Mundial de Clubes",c:"Mundial",e:"🌎",img:wm("FIFA Club World Cup trophy.jpg")},
+ {n:"Copa Intercontinental",c:"Mundial",e:"🌍",img:""}
+];
+var NAT_TROPHIES = [
+ {n:"Copa del Mundo",c:"FIFA",e:"🏆",img:wm("FIFA World Cup Trophy 2002 0103 - CROPPED-.png")},
+ {n:"Copa América",c:"Conmebol",e:"🏆",img:wm("Copa América (cropped).jpg")},
+ {n:"Finalissima",c:"Intercontinental",e:"🥇",img:""},
+ {n:"Eurocopa",c:"UEFA",e:"🇪🇺",img:wm("UEFA Euro Trophy.jpg")},
+ {n:"Nations League",c:"UEFA",e:"🔵",img:""},
+ {n:"Juegos Olímpicos",c:"Otros",e:"🥇",img:""},
+ {n:"Mundial Sub-20",c:"Otros",e:"🌟",img:""},
+ {n:"Eliminatorias (clasificación)",c:"Otros",e:"✅",img:""}
+];
+
+// ============ ESTADO ============
+var state = { mode:"club", data:{club:[],nat:[]}, picked:[], team:null };
+var editIndex = null;      // null = crear nueva; número = editar existente
+var pendingDelete = null;  // índice a eliminar tras confirmar
+try { var s = localStorage.getItem("fc26_carrera_v2"); if(s) state.data = JSON.parse(s); } catch(e){}
+function persist(){ try{ localStorage.setItem("fc26_carrera_v2", JSON.stringify(state.data)); }catch(e){} }
+
+function catalog(){ return state.mode==="club" ? CLUB_TROPHIES : NAT_TROPHIES; }
+function tinfo(name){
+  var all = CLUB_TROPHIES.concat(NAT_TROPHIES);
+  for(var i=0;i<all.length;i++) if(all[i].n===name) return all[i];
+  return {n:name,e:"🏅",img:""};
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show";
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.className=""; }, 2200);
+}
+
+// ============ RENDER ============
+function timg(t){
+  if(t.img) return '<img src="'+esc(t.img)+'" loading="lazy" onerror="this.outerHTML=\'<span class=e>'+t.e+'</span>\'">';
+  return '<span class="e">'+t.e+'</span>';
+}
+function render(){
+  var arr = state.data[state.mode];
+  var pj=0,g=0,a=0,tr=0;
+  arr.forEach(function(s){ pj+=s.pj; g+=s.goals; a+=s.assists; tr+=s.trophies.length; });
+  document.getElementById("totals").innerHTML =
+    '<div class="tot"><b class="s">'+pj+'</b><span>Partidos</span></div>'+
+    '<div class="tot"><b class="b">'+g+'</b><span>Goles</span></div>'+
+    '<div class="tot"><b class="v">'+a+'</b><span>Asistencias</span></div>'+
+    '<div class="tot"><b class="g">'+tr+'</b><span>Trofeos</span></div>';
+
+  var list = document.getElementById("list");
+  if(!arr.length){
+    list.innerHTML = '<div class="empty">Todavía no hay temporadas en <b>'+(state.mode==="club"?"Clubes":"Selección")+'</b>.<br>Tocá «＋ Agregar temporada» para empezar.</div>';
+    return;
+  }
+  list.innerHTML = arr.map(function(s,i){
+    var badge = s.badge
+      ? '<img src="'+esc(s.badge)+'" loading="lazy" onerror="this.outerHTML=\'<span class=fb>'+(state.mode==="club"?"⚽":"🏳️")+'</span>\'">'
+      : '<span class="fb">'+(state.mode==="club"?"⚽":"🏳️")+'</span>';
+    var chips = s.trophies.map(function(name){
+      var t = tinfo(name);
+      return '<div class="tchip">'+timg(t)+'<span>'+esc(t.n)+'</span></div>';
+    }).join("");
+    return '<div class="season">'+
+      '<div class="srow" onclick="openSheet('+i+')">'+
+        '<div class="badge">'+badge+'</div>'+
+        '<div class="sinfo"><div class="yr">'+esc(s.year)+'</div><div class="club">'+esc(s.team)+'</div></div>'+
+        '<div class="snums">'+
+          '<div><b>'+s.pj+'</b><span>PJ</span></div>'+
+          '<div><b style="color:var(--blue)">'+s.goals+'</b><span>Goles</span></div>'+
+          '<div><b style="color:var(--green)">'+s.assists+'</b><span>Asist</span></div>'+
+        '</div>'+
+      '</div>'+
+      (chips ? '<div class="trophyrow">'+chips+'</div>' : '')+
+      '<div class="actions">'+
+        '<button class="abtn edit" onclick="openSheet('+i+')">✏️ Editar</button>'+
+        '<button class="abtn del" onclick="askDelete('+i+')">🗑 Eliminar</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+
+function setMode(m){
+  state.mode = m;
+  document.getElementById("tabClub").className = "tab"+(m==="club"?" active":"");
+  document.getElementById("tabNat").className = "tab"+(m==="nat"?" active":"");
+  render();
+}
+
+// ============ BUSCADOR DE EQUIPO ============
+function normalize(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function searchTeam(){
+  var q = normalize(document.getElementById("fSearch").value.trim());
+  var box = document.getElementById("pickResults");
+  if(q.length < 2){ box.className="pickresults"; box.innerHTML=""; return; }
+  var html = "";
+  if(state.mode==="club"){
+    var hits = [];
+    for(var i=0;i<CLUBS.length && hits.length<20;i++){
+      if(normalize(CLUBS[i][0]).indexOf(q)>=0) hits.push(i);
+    }
+    html = hits.map(function(i){
+      var c = CLUBS[i];
+      return '<div class="pr" onclick="pickClub('+i+')"><img src="'+clubImg(c[2])+'" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div><div class="prn">'+esc(c[0])+'</div><div class="prl">'+esc(LEAGUES[c[1]])+'</div></div></div>';
+    }).join("");
+  } else {
+    html = NATIONS.filter(function(n){ return normalize(n[0]).indexOf(q)>=0; }).slice(0,20).map(function(n){
+      return '<div class="pr" onclick="pickNation(\''+esc(n[0])+'\',\''+n[1]+'\')"><img src="'+flagImg(n[1])+'"><div><div class="prn">'+esc(n[0])+'</div><div class="prl">Selección nacional</div></div></div>';
+    }).join("");
+  }
+  box.innerHTML = html || '<div class="pr"><div class="prl" style="padding:4px">Sin resultados — usá el escudo manual</div></div>';
+  box.className = "pickresults open";
+}
+function pickClub(i){
+  var c = CLUBS[i];
+  state.team = { name:c[0], badge:clubImg(c[2]) };
+  afterPick();
+}
+function pickNation(name, code){
+  state.team = { name:name, badge:flagImg(code) };
+  afterPick();
+}
+function afterPick(){
+  document.getElementById("pickResults").className="pickresults";
+  document.getElementById("fSearch").value = "";
+  var t = state.team;
+  document.getElementById("selectedTeam").innerHTML =
+    '<div class="selectedteam">'+(t.badge?'<img src="'+esc(t.badge)+'" onerror="this.remove()">':'')+'<span>'+esc(t.name)+'</span><button onclick="clearTeam()">Quitar</button></div>';
+}
+function clearTeam(){ state.team=null; document.getElementById("selectedTeam").innerHTML=""; }
+
+// ============ FORM (crear + editar) ============
+function openSheet(idx){
+  editIndex = (typeof idx === "number") ? idx : null;
+  state.picked = []; state.team = null;
+  var editing = editIndex !== null;
+  var s = editing ? state.data[state.mode][editIndex] : null;
+
+  document.getElementById("sheetTitle").textContent =
+    (editing ? "Editar temporada" : "Nueva temporada") + (state.mode==="club" ? " (Club)" : " (Selección)");
+  document.getElementById("saveBtn").textContent = editing ? "Guardar cambios" : "Guardar temporada";
+  document.getElementById("lblTeam").textContent = state.mode==="club" ? "Club" : "Selección";
+  document.getElementById("fSearch").placeholder = state.mode==="club" ? "Buscá tu club... (ej: Boca, River, City)" : "Buscá tu país... (ej: Argentina)";
+  document.getElementById("hintTeam").textContent = state.mode==="club"
+    ? "378 clubes con escudo oficial (incluye Liga Argentina 🇦🇷). Si no está, escribí el nombre y usá escudo manual."
+    : "Elegí el país y usa su bandera como escudo.";
+
+  document.getElementById("fYear").value = editing ? s.year : "";
+  document.getElementById("fSearch").value = "";
+  document.getElementById("fBadge").value = "";
+  document.getElementById("fPj").value = editing && s.pj ? s.pj : "";
+  document.getElementById("fGoals").value = editing && s.goals ? s.goals : "";
+  document.getElementById("fAssists").value = editing && s.assists ? s.assists : "";
+  document.getElementById("selectedTeam").innerHTML = "";
+  document.getElementById("pickResults").className = "pickresults";
+
+  if(editing){
+    state.team = { name:s.team, badge:s.badge };
+    afterPick();
+    state.picked = s.trophies.slice();
+  }
+  renderPicker();
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("sheet").classList.add("open");
+}
+function closeSheet(){
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("sheet").classList.remove("open");
+  editIndex = null;
+}
+function renderPicker(){
+  var cats = {};
+  catalog().forEach(function(t){ (cats[t.c]=cats[t.c]||[]).push(t); });
+  var html = '<p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Trofeos ganados esta temporada</p>';
+  for(var c in cats){
+    html += '<div class="cat"><p>'+c+'</p><div class="copts">'+
+      cats[c].map(function(t){
+        var on = state.picked.indexOf(t.n)>=0;
+        return '<div class="copt'+(on?" on":"")+'" onclick="togglePick(\''+t.n.replace(/'/g,"\\'")+'\')">'+timg(t)+esc(t.n)+'</div>';
+      }).join("")+'</div></div>';
+  }
+  document.getElementById("trophyPicker").innerHTML = html;
+}
+function togglePick(name){
+  var i = state.picked.indexOf(name);
+  if(i>=0) state.picked.splice(i,1); else state.picked.push(name);
+  renderPicker();
+}
+function saveSeason(){
+  var year = document.getElementById("fYear").value.trim();
+  var manualName = document.getElementById("fSearch").value.trim();
+  var manualBadge = document.getElementById("fBadge").value.trim();
+  var team = state.team ? state.team.name : manualName;
+  var badge = state.team ? state.team.badge : manualBadge;
+  if(!year){ toast("⚠️ Completá la temporada"); return; }
+  if(!team){ toast("⚠️ Elegí o escribí un equipo"); return; }
+  if(!state.team && manualBadge) badge = manualBadge;
+
+  var obj = {
+    year:year, team:team, badge:badge,
+    pj: parseInt(document.getElementById("fPj").value)||0,
+    goals: parseInt(document.getElementById("fGoals").value)||0,
+    assists: parseInt(document.getElementById("fAssists").value)||0,
+    trophies: state.picked.slice()
+  };
+  if(editIndex !== null){
+    state.data[state.mode][editIndex] = obj;
+    toast("✏️ Temporada actualizada");
+  } else {
+    state.data[state.mode].push(obj);
+    toast("✅ Temporada guardada");
+  }
+  persist(); closeSheet(); render();
+}
+
+// ============ ELIMINAR CON CONFIRMACIÓN PROPIA ============
+function askDelete(i){
+  pendingDelete = i;
+  var s = state.data[state.mode][i];
+  document.getElementById("confirmMsg").textContent =
+    'Vas a eliminar "'+s.year+' · '+s.team+'". Esta acción no se puede deshacer.';
+  document.getElementById("confirmModal").classList.add("open");
+}
+function closeConfirm(){
+  pendingDelete = null;
+  document.getElementById("confirmModal").classList.remove("open");
+}
+function confirmDelete(){
+  if(pendingDelete !== null){
+    state.data[state.mode].splice(pendingDelete,1);
+    persist(); render();
+    toast("🗑 Temporada eliminada");
+  }
+  closeConfirm();
+}
+
+// ============ RESPALDO (sin prompt/alert nativos) ============
+function openBackup(kind){
+  var m = document.getElementById("backupModal");
+  var ta = document.getElementById("backupText");
+  var btns = document.getElementById("backupBtns");
+  if(kind === "export"){
+    document.getElementById("backupTitle").textContent = "⬇️ Exportar respaldo";
+    document.getElementById("backupMsg").textContent = "Copiá este texto y guardalo en Notas. Con él podés restaurar todo.";
+    ta.value = JSON.stringify(state.data);
+    ta.readOnly = true;
+    btns.innerHTML = '<button class="mbtn ghost" onclick="closeBackup()">Cerrar</button>'+
+      '<button class="mbtn ghost" onclick="copyBackup()">Copiar</button>'+
+      '<button class="mbtn primary" onclick="exportFile()">💾 Archivo</button>';
+  } else {
+    document.getElementById("backupTitle").textContent = "⬆️ Importar respaldo";
+    document.getElementById("backupMsg").textContent = "Pegá acá el texto del respaldo y tocá Restaurar. Reemplaza los datos actuales.";
+    ta.value = "";
+    ta.readOnly = false;
+    btns.innerHTML = '<button class="mbtn ghost" onclick="closeBackup()">Cancelar</button>'+
+      '<button class="mbtn ghost" onclick="document.getElementById(\'fileInput\').click()">📂 Archivo</button>'+
+      '<button class="mbtn primary" onclick="restoreBackup()">Restaurar</button>';
+  }
+  m.classList.add("open");
+}
+function closeBackup(){ document.getElementById("backupModal").classList.remove("open"); }
+function copyBackup(){
+  var ta = document.getElementById("backupText");
+  ta.readOnly = false; ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){}
+  ta.readOnly = true;
+  if(!ok && navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){ toast("📋 Copiado al portapapeles"); });
+  } else {
+    toast(ok ? "📋 Copiado al portapapeles" : "Mantené presionado el texto y copiá");
+  }
+}
+function restoreBackup(){
+  var txt = document.getElementById("backupText").value.trim();
+  if(!txt){ toast("⚠️ Pegá el respaldo o tocá 📂 Archivo"); return; }
+  applyBackup(txt);
+}
+
+function applyBackup(txt){
+  try {
+    var d = JSON.parse(txt);
+    if(d && d.club !== undefined && d.nat !== undefined){
+      state.data = d; persist(); render(); closeBackup();
+      toast("✅ Respaldo restaurado");
+      return true;
+    }
+    toast("⚠️ El formato no es válido");
+  } catch(e){ toast("⚠️ No se pudo leer el respaldo"); }
+  return false;
+}
+function exportFile(){
+  var json = JSON.stringify(state.data);
+  var blob = new Blob([json], {type:"application/json"});
+  var fname = "carrera-fc26-respaldo.json";
+  try {
+    var file = new File([blob], fname, {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:"Respaldo Mi Carrera FC26"}).then(function(){
+        toast("💾 Respaldo compartido");
+      }).catch(function(){});
+      return;
+    }
+  } catch(e){}
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast("💾 Descargando respaldo...");
+}
+function fileChosen(ev){
+  var f = ev.target.files && ev.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ applyBackup(r.result); };
+  r.readAsText(f);
+  ev.target.value = "";
+}
+
+render();
+</script>
+</body>
+</html>
