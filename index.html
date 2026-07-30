@@ -46,6 +46,9 @@ header p{color:var(--muted);font-size:13px;margin-top:2px}
 .tchip img{width:24px;height:24px;object-fit:contain}
 .tchip .e{font-size:16px}
 .tchip span{font-size:11px;color:var(--muted)}
+.tchip.award{border-color:rgba(125,211,252,.45);background:rgba(125,211,252,.06)}
+.tchip.award span{color:var(--sky)}
+.copt.award-opt{border-style:dashed}
 .season .actions{display:flex;justify-content:flex-end;gap:4px;padding:0 14px 10px}
 .abtn{background:none;border:none;font-size:12px;cursor:pointer;padding:4px 10px;border-radius:8px}
 .edit{color:var(--sky)}
@@ -236,7 +239,23 @@ var CLUB_TROPHIES = [
  {n:"Supercopa Argentina",c:"Argentina",e:"👑",img:""},
  {n:"Trofeo de Campeones",c:"Argentina",e:"🥇",img:""},
  {n:"Mundial de Clubes",c:"Mundial",e:"🌎",img:wm("FIFA Club World Cup trophy.jpg")},
- {n:"Copa Intercontinental",c:"Mundial",e:"🌍",img:""}
+ {n:"Copa Intercontinental",c:"Mundial",e:"🌍",img:""},
+ {n:"Goleador de la Liga",c:"Goleadores",e:"🎯",img:"",a:1},
+ {n:"Goleador de la Copa",c:"Goleadores",e:"🏹",img:"",a:1},
+ {n:"Goleador Champions League",c:"Goleadores",e:"⭐",img:"",a:1},
+ {n:"Goleador Copa Libertadores",c:"Goleadores",e:"🔥",img:"",a:1},
+ {n:"Goleador Mundial de Clubes",c:"Goleadores",e:"🌎",img:"",a:1},
+ {n:"Bota de Oro (Europa)",c:"Goleadores",e:"👟",img:"",a:1},
+ {n:"Balón de Oro",c:"Premios individuales",e:"🌟",img:"",a:1},
+ {n:"The Best (FIFA)",c:"Premios individuales",e:"🏅",img:"",a:1},
+ {n:"Jugador de la Temporada (Liga)",c:"Premios individuales",e:"💎",img:"",a:1},
+ {n:"Jugador del Torneo (Champions)",c:"Premios individuales",e:"⚡",img:"",a:1},
+ {n:"Jugador del Torneo (Libertadores)",c:"Premios individuales",e:"🏵️",img:"",a:1},
+ {n:"MVP de la Final",c:"Premios individuales",e:"🎖️",img:"",a:1},
+ {n:"Trofeo Kopa (mejor joven)",c:"Premios individuales",e:"🐣",img:"",a:1},
+ {n:"Golden Boy",c:"Premios individuales",e:"🌱",img:"",a:1},
+ {n:"Trofeo Yashin (mejor arquero)",c:"Premios individuales",e:"🧤",img:"",a:1},
+ {n:"Premio Puskás (mejor gol)",c:"Premios individuales",e:"🚀",img:"",a:1}
 ];
 var NAT_TROPHIES = [
  {n:"Copa del Mundo",c:"FIFA",e:"🏆",img:wm("FIFA World Cup Trophy 2002 0103 - CROPPED-.png")},
@@ -246,7 +265,15 @@ var NAT_TROPHIES = [
  {n:"Nations League",c:"UEFA",e:"🔵",img:""},
  {n:"Juegos Olímpicos",c:"Otros",e:"🥇",img:""},
  {n:"Mundial Sub-20",c:"Otros",e:"🌟",img:""},
- {n:"Eliminatorias (clasificación)",c:"Otros",e:"✅",img:""}
+ {n:"Eliminatorias (clasificación)",c:"Otros",e:"✅",img:""},
+ {n:"Balón de Oro del Mundial",c:"Premios individuales",e:"🌟",img:"",a:1},
+ {n:"Botín de Oro del Mundial (goleador)",c:"Premios individuales",e:"👟",img:"",a:1},
+ {n:"Guante de Oro del Mundial",c:"Premios individuales",e:"🧤",img:"",a:1},
+ {n:"Mejor Jugador Joven del Mundial",c:"Premios individuales",e:"🐣",img:"",a:1},
+ {n:"MVP Copa América",c:"Premios individuales",e:"💎",img:"",a:1},
+ {n:"Goleador Copa América",c:"Premios individuales",e:"🎯",img:"",a:1},
+ {n:"Mejor Jugador Eurocopa",c:"Premios individuales",e:"⚡",img:"",a:1},
+ {n:"Goleador Eurocopa",c:"Premios individuales",e:"🏹",img:"",a:1}
 ];
 
 // ============ ESTADO ============
@@ -278,13 +305,17 @@ function timg(t){
 }
 function render(){
   var arr = state.data[state.mode];
-  var pj=0,g=0,a=0,tr=0;
-  arr.forEach(function(s){ pj+=s.pj; g+=s.goals; a+=s.assists; tr+=s.trophies.length; });
+  var pj=0,g=0,a=0,tr=0,aw=0;
+  arr.forEach(function(s){
+    pj+=s.pj; g+=s.goals; a+=s.assists;
+    s.trophies.forEach(function(name){ if(tinfo(name).a) aw++; else tr++; });
+  });
   document.getElementById("totals").innerHTML =
     '<div class="tot"><b class="s">'+pj+'</b><span>Partidos</span></div>'+
     '<div class="tot"><b class="b">'+g+'</b><span>Goles</span></div>'+
     '<div class="tot"><b class="v">'+a+'</b><span>Asistencias</span></div>'+
-    '<div class="tot"><b class="g">'+tr+'</b><span>Trofeos</span></div>';
+    '<div class="tot"><b class="g">'+tr+'</b><span>Trofeos</span></div>'+
+    (aw>0 ? '<div class="tot" style="grid-column:span 4;padding:7px"><b class="s" style="font-size:15px">⭐ '+aw+'</b><span style="display:inline;margin-left:6px">Premios individuales</span></div>' : '');
 
   var list = document.getElementById("list");
   if(!arr.length){
@@ -297,7 +328,7 @@ function render(){
       : '<span class="fb">'+(state.mode==="club"?"⚽":"🏳️")+'</span>';
     var chips = s.trophies.map(function(name){
       var t = tinfo(name);
-      return '<div class="tchip">'+timg(t)+'<span>'+esc(t.n)+'</span></div>';
+      return '<div class="tchip'+(t.a?" award":"")+'">'+timg(t)+'<span>'+esc(t.n)+'</span></div>';
     }).join("");
     return '<div class="season">'+
       '<div class="srow" onclick="openSheet('+i+')">'+
@@ -409,7 +440,7 @@ function closeSheet(){
 function renderPicker(){
   var cats = {};
   catalog().forEach(function(t){ (cats[t.c]=cats[t.c]||[]).push(t); });
-  var html = '<p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Trofeos ganados esta temporada</p>';
+  var html = '<p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Trofeos y premios de esta temporada</p>';
   for(var c in cats){
     html += '<div class="cat"><p>'+c+'</p><div class="copts">'+
       cats[c].map(function(t){
