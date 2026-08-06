@@ -52,6 +52,7 @@ header p{color:var(--muted);font-size:13px;margin-top:2px}
 .season .actions{display:flex;justify-content:flex-end;gap:4px;padding:0 14px 10px}
 .abtn{background:none;border:none;font-size:12px;cursor:pointer;padding:4px 10px;border-radius:8px}
 .edit{color:var(--sky)}
+.dup{color:var(--muted)}
 .del{color:var(--red);opacity:.85}
 .empty{text-align:center;color:var(--dim);padding:40px 20px;font-size:14px;line-height:1.6}
 .backups{display:flex;gap:8px;margin-top:4px}
@@ -103,6 +104,24 @@ header p{color:var(--muted);font-size:13px;margin-top:2px}
 .mbtn.danger{background:var(--red);color:#18181b}
 .mbtn.primary{background:var(--gold);color:#18181b}
 .mbtn.ghost{background:none;border:1px solid var(--border);color:var(--muted)}
+/* Palmarés */
+.palhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.palhead span{font-size:12px;color:var(--dim)}
+.sharebtn{background:var(--card);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;padding:8px 14px;border-radius:99px;cursor:pointer}
+.palsec{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:18px 0 10px}
+.palsec.sky{color:var(--sky)}
+.palgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.palcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 8px 12px;text-align:center}
+.palcard img{width:48px;height:48px;object-fit:contain;margin-bottom:8px}
+.palcard .pe{display:block;font-size:34px;line-height:48px;margin-bottom:8px}
+.palcard .pn{font-size:11px;color:var(--muted);line-height:1.3;min-height:29px}
+.palcard .px{font-size:17px;font-weight:800;color:var(--gold);margin-top:6px}
+/* Aviso de respaldo */
+.reminder{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.reminder span{font-size:12px;color:var(--muted);line-height:1.4;display:block}
+.rbtns{display:flex;gap:8px;margin-top:10px}
+.rbtns button{flex:1;background:var(--gold);color:#18181b;border:none;font-weight:700;font-size:12px;padding:8px;border-radius:8px;cursor:pointer}
+.rbtns button.ghost{background:none;border:1px solid var(--border);color:var(--muted);font-weight:600}
 /* Toast */
 #toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:300;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -117,9 +136,11 @@ header p{color:var(--muted);font-size:13px;margin-top:2px}
 <div class="tabs">
   <div class="tab active" id="tabClub" onclick="setMode('club')">Clubes</div>
   <div class="tab" id="tabNat" onclick="setMode('nat')">Selección</div>
+  <div class="tab" id="tabPal" onclick="setMode('pal')">Palmarés</div>
 </div>
 
 <div class="wrap">
+  <div id="reminder"></div>
   <div class="totals" id="totals"></div>
   <div id="list"></div>
   <div class="backups">
@@ -128,7 +149,7 @@ header p{color:var(--muted);font-size:13px;margin-top:2px}
   </div>
 </div>
 
-<button class="addbtn" onclick="openSheet(null)">＋ Agregar temporada</button>
+<button class="addbtn" id="addBtn" onclick="openSheet(null)">＋ Agregar temporada</button>
 
 <!-- Formulario -->
 <div class="overlay" id="overlay" onclick="closeSheet()"></div>
@@ -304,6 +325,9 @@ function timg(t){
   return '<span class="e">'+t.e+'</span>';
 }
 function render(){
+  updateReminder();
+  document.getElementById("addBtn").style.display = (state.mode==="pal") ? "none" : "block";
+  if(state.mode === "pal"){ renderPalmares(); return; }
   var arr = state.data[state.mode];
   var pj=0,g=0,a=0,tr=0,aw=0;
   arr.forEach(function(s){
@@ -343,6 +367,7 @@ function render(){
       (chips ? '<div class="trophyrow">'+chips+'</div>' : '')+
       '<div class="actions">'+
         '<button class="abtn edit" onclick="openSheet('+i+')">✏️ Editar</button>'+
+        '<button class="abtn dup" onclick="duplicateSeason('+i+')">⧉ Duplicar</button>'+
         '<button class="abtn del" onclick="askDelete('+i+')">🗑 Eliminar</button>'+
       '</div>'+
     '</div>';
@@ -353,6 +378,7 @@ function setMode(m){
   state.mode = m;
   document.getElementById("tabClub").className = "tab"+(m==="club"?" active":"");
   document.getElementById("tabNat").className = "tab"+(m==="nat"?" active":"");
+  document.getElementById("tabPal").className = "tab"+(m==="pal"?" active":"");
   render();
 }
 
@@ -479,7 +505,7 @@ function saveSeason(){
     state.data[state.mode].push(obj);
     toast("✅ Temporada guardada");
   }
-  persist(); closeSheet(); render();
+  sortSeasons(); bumpChanges(); persist(); closeSheet(); render();
 }
 
 // ============ ELIMINAR CON CONFIRMACIÓN PROPIA ============
@@ -497,7 +523,7 @@ function closeConfirm(){
 function confirmDelete(){
   if(pendingDelete !== null){
     state.data[state.mode].splice(pendingDelete,1);
-    persist(); render();
+    bumpChanges(); persist(); render();
     toast("🗑 Temporada eliminada");
   }
   closeConfirm();
@@ -513,6 +539,7 @@ function openBackup(kind){
     document.getElementById("backupMsg").textContent = "Copiá este texto y guardalo en Notas. Con él podés restaurar todo.";
     ta.value = JSON.stringify(state.data);
     ta.readOnly = true;
+    resetChanges();
     btns.innerHTML = '<button class="mbtn ghost" onclick="closeBackup()">Cerrar</button>'+
       '<button class="mbtn ghost" onclick="copyBackup()">Copiar</button>'+
       '<button class="mbtn primary" onclick="exportFile()">💾 Archivo</button>';
@@ -550,7 +577,7 @@ function applyBackup(txt){
   try {
     var d = JSON.parse(txt);
     if(d && d.club !== undefined && d.nat !== undefined){
-      state.data = d; persist(); render(); closeBackup();
+      state.data = d; sortSeasons(); persist(); resetChanges(); render(); closeBackup();
       toast("✅ Respaldo restaurado");
       return true;
     }
@@ -566,7 +593,7 @@ function exportFile(){
     var file = new File([blob], fname, {type:"application/json"});
     if(navigator.canShare && navigator.canShare({files:[file]})){
       navigator.share({files:[file], title:"Respaldo Mi Carrera FC26"}).then(function(){
-        toast("💾 Respaldo compartido");
+        resetChanges(); toast("💾 Respaldo compartido");
       }).catch(function(){});
       return;
     }
@@ -577,6 +604,7 @@ function exportFile(){
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  resetChanges();
   toast("💾 Descargando respaldo...");
 }
 function fileChosen(ev){
@@ -588,6 +616,281 @@ function fileChosen(ev){
   ev.target.value = "";
 }
 
+// Polyfill roundRect (Safari viejos)
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    if(typeof r === "object") r = r[0]||0;
+    r = Math.min(r, w/2, h/2);
+    this.beginPath();
+    this.moveTo(x+r,y);
+    this.arcTo(x+w,y,x+w,y+h,r);
+    this.arcTo(x+w,y+h,x,y+h,r);
+    this.arcTo(x,y+h,x,y,r);
+    this.arcTo(x,y,x+w,y,r);
+    this.closePath();
+    return this;
+  };
+}
+
+// ============ ORDENAR TEMPORADAS ============
+function yearNum(y){
+  var m = String(y).match(/\d{4}/);
+  if(m) return parseInt(m[0]);
+  var m2 = String(y).match(/\d+/);
+  return m2 ? parseInt(m2[0]) : 0;
+}
+function sortSeasons(){
+  ["club","nat"].forEach(function(k){
+    if(state.data[k]) state.data[k].sort(function(a,b){ return yearNum(b.year) - yearNum(a.year); });
+  });
+}
+function nextYear(y){
+  var s = String(y);
+  var m = s.match(/^(\d{4})\s*\/\s*(\d{2,4})$/);
+  if(m){
+    var a = parseInt(m[1])+1;
+    var b = String(a+1);
+    return a + "/" + (m[2].length===2 ? b.slice(2) : b);
+  }
+  var m2 = s.match(/^(\d{4})$/);
+  if(m2) return String(parseInt(m2[1])+1);
+  return "";
+}
+
+// ============ DUPLICAR TEMPORADA ============
+function duplicateSeason(i){
+  var s = state.data[state.mode][i];
+  openSheet(null);
+  document.getElementById("fYear").value = nextYear(s.year);
+  state.team = { name:s.team, badge:s.badge };
+  afterPick();
+  toast("⧉ Copiado " + s.team + " — cargá los datos nuevos");
+}
+
+// ============ AVISO DE RESPALDO ============
+function getChanges(){
+  try { return parseInt(localStorage.getItem("fc26_changes")) || 0; } catch(e){ return 0; }
+}
+function bumpChanges(){
+  try { localStorage.setItem("fc26_changes", String(getChanges()+1)); } catch(e){}
+}
+function resetChanges(){
+  try { localStorage.setItem("fc26_changes", "0"); } catch(e){}
+  updateReminder();
+}
+function updateReminder(){
+  var el = document.getElementById("reminder");
+  if(!el) return;
+  var n = getChanges();
+  if(n >= 5){
+    el.innerHTML = '<div class="reminder">'+
+      '<span>Van <b>'+n+'</b> cambios sin respaldar. Guardá una copia por las dudas.</span>'+
+      '<div class="rbtns">'+
+        '<button onclick="openBackup(\'export\')">Respaldar</button>'+
+        '<button class="ghost" onclick="resetChanges()">Después</button>'+
+      '</div></div>';
+  } else {
+    el.innerHTML = "";
+  }
+}
+
+// ============ PALMARÉS CONSOLIDADO ============
+function palmaresData(){
+  var counts = {};
+  ["club","nat"].forEach(function(k){
+    (state.data[k]||[]).forEach(function(s){
+      (s.trophies||[]).forEach(function(name){
+        counts[name] = (counts[name]||0) + 1;
+      });
+    });
+  });
+  var titles = [], awards = [];
+  for(var name in counts){
+    var t = tinfo(name);
+    var entry = { name:name, n:counts[name], img:t.img, e:t.e };
+    if(t.a) awards.push(entry); else titles.push(entry);
+  }
+  var byCount = function(a,b){ return b.n - a.n || a.name.localeCompare(b.name); };
+  titles.sort(byCount); awards.sort(byCount);
+  return { titles:titles, awards:awards };
+}
+function palmaresTotals(){
+  var pj=0,g=0,a=0,tr=0,aw=0,seasons=0;
+  ["club","nat"].forEach(function(k){
+    (state.data[k]||[]).forEach(function(s){
+      seasons++; pj+=s.pj; g+=s.goals; a+=s.assists;
+      (s.trophies||[]).forEach(function(name){ if(tinfo(name).a) aw++; else tr++; });
+    });
+  });
+  return {pj:pj,g:g,a:a,tr:tr,aw:aw,seasons:seasons};
+}
+function renderPalmares(){
+  var t = palmaresTotals();
+  document.getElementById("totals").innerHTML =
+    '<div class="tot"><b class="s">'+t.pj+'</b><span>Partidos</span></div>'+
+    '<div class="tot"><b class="b">'+t.g+'</b><span>Goles</span></div>'+
+    '<div class="tot"><b class="v">'+t.a+'</b><span>Asistencias</span></div>'+
+    '<div class="tot"><b class="g">'+t.tr+'</b><span>Trofeos</span></div>';
+
+  var p = palmaresData();
+  var list = document.getElementById("list");
+  if(!p.titles.length && !p.awards.length){
+    list.innerHTML = '<div class="empty">Todavía no ganaste nada.<br>Cargá temporadas con trofeos y acá se arma tu palmarés.</div>';
+    return;
+  }
+  function grid(items){
+    return '<div class="palgrid">'+items.map(function(it){
+      var pic = it.img
+        ? '<img src="'+esc(it.img)+'" loading="lazy" onerror="this.outerHTML=\'<span class=pe>'+it.e+'</span>\'">'
+        : '<span class="pe">'+it.e+'</span>';
+      return '<div class="palcard">'+pic+
+        '<div class="pn">'+esc(it.name)+'</div>'+
+        '<div class="px">×'+it.n+'</div></div>';
+    }).join("")+'</div>';
+  }
+  var html = '';
+  html += '<div class="palhead"><span>'+t.seasons+' temporada'+(t.seasons===1?'':'s')+' registrada'+(t.seasons===1?'':'s')+'</span>'+
+    '<button class="sharebtn" onclick="shareImage()">📤 Compartir imagen</button></div>';
+  if(p.titles.length) html += '<h3 class="palsec">🏆 Títulos de equipo</h3>' + grid(p.titles);
+  if(p.awards.length) html += '<h3 class="palsec sky">⭐ Premios individuales</h3>' + grid(p.awards);
+  list.innerHTML = html;
+}
+
+// ============ COMPARTIR COMO IMAGEN ============
+function loadImg(src){
+  return new Promise(function(res){
+    if(!src) return res(null);
+    var im = new Image();
+    im.crossOrigin = "anonymous";
+    var done = false;
+    var to = setTimeout(function(){ if(!done){ done=true; res(null); } }, 7000);
+    im.onload = function(){ if(!done){ done=true; clearTimeout(to); res(im); } };
+    im.onerror = function(){ if(!done){ done=true; clearTimeout(to); res(null); } };
+    im.src = src;
+  });
+}
+function shareImage(){
+  var p = palmaresData();
+  var items = p.titles.concat(p.awards);
+  if(!items.length){ toast("⚠️ Todavía no hay nada para compartir"); return; }
+  toast("🎨 Generando imagen...");
+  Promise.all(items.map(function(it){ return loadImg(it.img); })).then(function(imgs){
+    try { drawAndShare(items, imgs); }
+    catch(e){ toast("⚠️ No se pudo generar la imagen"); }
+  }).catch(function(){ toast("⚠️ No se pudo generar la imagen"); });
+}
+function drawAndShare(items, imgs){
+  var t = palmaresTotals();
+  var W = 1080, PAD = 60, COLS = 3;
+  var CELL = 250, CH = 230;
+  var rows = Math.ceil(items.length / COLS);
+  var HEAD = 400;
+  var H = HEAD + rows*CH + 90;
+
+  var cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  var c = cv.getContext("2d");
+
+  c.fillStyle = "#18181b"; c.fillRect(0,0,W,H);
+  c.fillStyle = "#fbbf24"; c.fillRect(0,0,W,8);
+
+  c.textAlign = "left";
+  c.fillStyle = "#fafafa";
+  c.font = "800 54px -apple-system, Helvetica, Arial, sans-serif";
+  c.fillText("Mi Carrera", PAD, 110);
+  c.fillStyle = "#fbbf24";
+  c.fillText("FC 26", PAD + c.measureText("Mi Carrera ").width, 110);
+  c.fillStyle = "#a1a1aa";
+  c.font = "400 26px -apple-system, Helvetica, Arial, sans-serif";
+  c.fillText(t.seasons + " temporada" + (t.seasons===1?"":"s") + " · Modo Carrera", PAD, 152);
+
+  var stats = [["Partidos",t.pj,"#7dd3fc"],["Goles",t.g,"#60a5fa"],["Asistencias",t.a,"#4ade80"],["Trofeos",t.tr,"#fbbf24"]];
+  var bw = (W - PAD*2 - 30) / 4;
+  stats.forEach(function(s,i){
+    var x = PAD + i*(bw+10);
+    c.fillStyle = "#1f1f23";
+    c.beginPath(); c.roundRect(x, 200, bw, 110, 16); c.fill();
+    c.textAlign = "center";
+    c.fillStyle = s[2];
+    c.font = "800 42px -apple-system, Helvetica, Arial, sans-serif";
+    c.fillText(String(s[1]), x + bw/2, 258);
+    c.fillStyle = "#71717a";
+    c.font = "600 18px -apple-system, Helvetica, Arial, sans-serif";
+    c.fillText(s[0].toUpperCase(), x + bw/2, 290);
+  });
+
+  c.textAlign = "left";
+  c.fillStyle = "#fafafa";
+  c.font = "800 30px -apple-system, Helvetica, Arial, sans-serif";
+  c.fillText("Palmarés", PAD, 370);
+
+  items.forEach(function(it, i){
+    var col = i % COLS, row = Math.floor(i / COLS);
+    var x = PAD + col * ((W - PAD*2) / COLS);
+    var y = HEAD + row * CH;
+    var cw = (W - PAD*2) / COLS - 16;
+
+    c.fillStyle = "#1f1f23";
+    c.beginPath(); c.roundRect(x, y, cw, CH-20, 18); c.fill();
+
+    var im = imgs[i];
+    var cx = x + cw/2;
+    if(im){
+      var maxS = 96;
+      var r = Math.min(maxS/im.width, maxS/im.height);
+      var iw = im.width*r, ih = im.height*r;
+      try { c.drawImage(im, cx - iw/2, y + 24 + (maxS-ih)/2, iw, ih); } catch(e){}
+    } else {
+      c.textAlign = "center";
+      c.font = "68px -apple-system, Helvetica, Arial, sans-serif";
+      c.fillText(it.e, cx, y + 100);
+    }
+
+    c.textAlign = "center";
+    c.fillStyle = "#fafafa";
+    c.font = "700 20px -apple-system, Helvetica, Arial, sans-serif";
+    var nm = it.name;
+    if(c.measureText(nm).width > cw - 24){
+      while(nm.length > 4 && c.measureText(nm + "…").width > cw - 24) nm = nm.slice(0,-1);
+      nm += "…";
+    }
+    c.fillText(nm, cx, y + 158);
+    c.fillStyle = "#fbbf24";
+    c.font = "800 26px -apple-system, Helvetica, Arial, sans-serif";
+    c.fillText("×" + it.n, cx, y + 192);
+  });
+
+  c.textAlign = "center";
+  c.fillStyle = "#52525b";
+  c.font = "400 20px -apple-system, Helvetica, Arial, sans-serif";
+  c.fillText("Mi Carrera · FC 26", W/2, H - 34);
+
+  var fname = "mi-carrera-fc26.png";
+  if(cv.toBlob){
+    cv.toBlob(function(blob){
+      if(!blob){ toast("⚠️ No se pudo generar la imagen"); return; }
+      var file = null;
+      try { file = new File([blob], fname, {type:"image/png"}); } catch(e){}
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file], title:"Mi Carrera FC 26"}).then(function(){
+          toast("📤 Imagen compartida");
+        }).catch(function(){});
+      } else {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast("💾 Imagen descargada");
+      }
+    }, "image/png");
+  } else {
+    var w = window.open();
+    if(w) w.document.write('<img src="'+cv.toDataURL("image/png")+'" style="width:100%">');
+    else toast("⚠️ No se pudo abrir la imagen");
+  }
+}
+
+sortSeasons();
 render();
 </script>
 </body>
